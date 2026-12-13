@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Slime Atölyesi · Kendi slime'ını yap, yoğur, dinle</title>
+<title>Slime Atölyesi · Boşlukta süzülen slime'ını yap, dürt, yoğur</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
-<meta name="description" content="Tarayıcıda 3D slime simülatörü: baz seç, boya damlat, sim ve boncuk ekle, şekil ver; sonra bas, çek, yoğur ve ASMR seslerini dinle. Kendi slime'ını kaydet ve paylaş.">
-<meta name="theme-color" content="#FF5FA2">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<meta name="description" content="Holografik boşlukta süzülen 3D slime. Parmağını sok, yoğur, sık, çek, tokatla, kes; gerçek ASMR seslerini dinle. Rengini, bazını, süslerini sen seç.">
+<meta name="theme-color" content="#0B0820">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Slime Atölyesi — Her Gün 1 Proje">
-<meta property="og:description" content="Kendi slime'ını yap: boya damlat, sim serp, yoğur, çek, bas. Ekranın ortasında 3D, sesli, rahatlatıcı bir slime.">
+<meta property="og:description" content="Boşlukta süzülen 3D slime'ına parmağını sok, yoğur, sık, tokatla. Gerçek ASMR sesleriyle.">
 <meta property="og:url" content="https://tassamet47.github.io/slime-atolyesi/">
 <meta property="og:image" content="https://tassamet47.github.io/slime-atolyesi/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,53 +24,46 @@
 </head>
 <body>
 <!-- açılış animasyonu -->
-<style>#hgi{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;background:radial-gradient(520px 380px at 50% 62%,#ffe3ef,#fff4ea 70%);font-family:'Baloo 2',system-ui,sans-serif;color:#2b1b3d;transition:opacity .5s,transform .5s}#hgi.hgi-out{opacity:0;transform:scale(1.05)}#hgi *{box-sizing:border-box}.hgi-mat{position:absolute;left:50%;top:58%;width:300px;height:56px;margin-left:-150px;border-radius:50%;background:#2f8f6f;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}.hgi-sh{position:absolute;left:50%;top:calc(58% + 10px);width:150px;height:26px;margin-left:-75px;border-radius:50%;background:rgba(0,0,0,.22);filter:blur(4px);transform:scale(.2);animation:hgiSh 1s .2s cubic-bezier(.5,0,.6,1) forwards}.hgi-b{position:absolute;left:50%;top:calc(58% - 96px);width:170px;height:120px;margin-left:-85px;border-radius:52% 48% 46% 54%/64% 62% 38% 36%;background:radial-gradient(circle at 34% 28%,#fff 0 7%,rgba(255,255,255,0) 18%),radial-gradient(circle at 60% 70%,#c84bff,#ff5fa2 55%,#ff9cc8);box-shadow:inset -10px -14px 26px rgba(120,0,90,.25),inset 8px 8px 20px rgba(255,255,255,.45);transform-origin:50% 100%;animation:hgiDrop 1.6s .2s both}.hgi-b i{position:absolute;top:44px;width:22px;height:24px;border-radius:50%;background:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08);opacity:0;animation:hgiEye .3s 1.25s forwards}.hgi-b i::after{content:'';position:absolute;left:7px;top:8px;width:10px;height:11px;border-radius:50%;background:#2b1b3d}.hgi-b i:nth-child(1){left:52px}.hgi-b i:nth-child(2){left:96px}@keyframes hgiDrop{0%{transform:translateY(-75vh) scale(.8,1.25)}38%{transform:translateY(0) scale(.85,1.2)}48%{transform:translateY(0) scale(1.35,.6)}60%{transform:translateY(-14px) scale(.9,1.12)}72%{transform:translateY(0) scale(1.12,.88)}84%{transform:scale(.97,1.04)}100%{transform:scale(1)}}@keyframes hgiSh{to{transform:scale(1)}}@keyframes hgiEye{to{opacity:1}}.hgi-t{position:absolute;top:calc(58% + 52px);left:0;right:0;text-align:center;opacity:0;transform:translateY(10px);transition:.5s}.hgi-t b{display:block;font-weight:800;font-size:clamp(34px,10vw,50px);letter-spacing:-.02em;line-height:1}.hgi-t small{display:block;margin-top:8px;font:800 13px 'Nunito',system-ui,sans-serif;letter-spacing:.16em;color:#ff5fa2;text-transform:uppercase}.hgi-t.on{opacity:1;transform:none}@media (prefers-reduced-motion:reduce){#hgi{display:none!important}}</style>
-<div id="hgi" aria-hidden="true"><div class="hgi-mat"></div><div class="hgi-sh"></div><div class="hgi-b"><i></i><i></i></div><div class="hgi-t" id="hgiT"><b>Slime Atölyesi</b><small>Yoğur · Renklendir · Dinle</small></div></div>
-<script>(function(){var o=document.getElementById('hgi');if(!o)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){o.remove();return}var done=0,tm=[];function later(f,ms){tm.push(setTimeout(f,ms))}function x(){if(done)return;done=1;tm.forEach(clearTimeout);o.classList.add('hgi-out');setTimeout(function(){o.remove()},650)}o.addEventListener('click',x);later(function(){document.getElementById('hgiT').classList.add('on')},1300);later(x,2900);})();</script>
+<style>#hgi{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;background:radial-gradient(700px 500px at 50% 45%,#1d1547,#0b0820 70%);font-family:'Unbounded',system-ui,sans-serif;color:#fff;transition:opacity .6s,transform .6s}#hgi.hgi-out{opacity:0;transform:scale(1.08)}#hgi *{box-sizing:border-box}.hgi-r{position:absolute;left:50%;top:44%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.7);opacity:0;animation:hgiRing 1.6s cubic-bezier(.2,.7,.3,1) infinite}.hgi-r:nth-child(2){animation-delay:.4s}.hgi-r:nth-child(3){animation-delay:.8s}@keyframes hgiRing{0%{transform:scale(.6);opacity:0;border-color:#7af0ff}20%{opacity:.8}100%{transform:scale(3.2);opacity:0;border-color:#ff7ad9}}.hgi-b{position:absolute;left:50%;top:44%;width:170px;height:150px;margin:-75px 0 0 -85px;border-radius:50% 50% 46% 54%/56% 52% 48% 44%;background:radial-gradient(circle at 32% 28%,#fff 0 6%,rgba(255,255,255,0) 16%),conic-gradient(from 0deg,#ff7ad9,#ffe27a,#7affc1,#7af0ff,#b18cff,#ff7ad9);filter:saturate(1.2);box-shadow:0 0 60px rgba(180,140,255,.6),inset -12px -16px 30px rgba(40,0,80,.35),inset 10px 10px 24px rgba(255,255,255,.5);animation:hgiIn 1.5s cubic-bezier(.3,1.6,.5,1) both,hgiSpin 6s linear infinite}@keyframes hgiIn{0%{transform:scale(0) rotate(-40deg);opacity:0}50%{transform:scale(1.15,.88)}70%{transform:scale(.94,1.06)}100%{transform:scale(1);opacity:1}}@keyframes hgiSpin{to{filter:saturate(1.2) hue-rotate(360deg)}}.hgi-t{position:absolute;top:calc(44% + 120px);left:0;right:0;text-align:center;opacity:0;transform:translateY(12px);transition:.6s}.hgi-t b{display:block;font-weight:800;font-size:clamp(28px,8vw,48px);letter-spacing:-.02em;background:linear-gradient(90deg,#ff9ee5,#fff2a8,#9fffd9,#9ff3ff,#d2b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}.hgi-t small{display:block;margin-top:10px;font:700 12px 'Manrope',system-ui,sans-serif;letter-spacing:.3em;color:rgba(255,255,255,.7)}.hgi-t.on{opacity:1;transform:none}@media (prefers-reduced-motion:reduce){#hgi{display:none!important}}</style>
+<div id="hgi" aria-hidden="true"><div class="hgi-r"></div><div class="hgi-r"></div><div class="hgi-r"></div><div class="hgi-b"></div><div class="hgi-t" id="hgiT"><b>Slime Atölyesi</b><small>DÜRT · YOĞUR · DİNLE</small></div></div>
+<script>(function(){var o=document.getElementById('hgi');if(!o)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){o.remove();return}var done=0,tm=[];function later(f,ms){tm.push(setTimeout(f,ms))}function x(){if(done)return;done=1;tm.forEach(clearTimeout);o.classList.add('hgi-out');setTimeout(function(){o.remove()},700)}o.addEventListener('click',x);later(function(){document.getElementById('hgiT').classList.add('on')},900);later(x,2800);})();</script>
 
-<canvas id="stage" aria-label="Üç boyutlu slime. Dokun, basılı tut, sürükleyerek çek." role="img"></canvas>
+<canvas id="stage" aria-label="Boşlukta süzülen üç boyutlu slime. Sol tıkla sürükleyerek çevir, sağ tıkla seçili hareketi uygula." role="img"></canvas>
 
 <header class="top">
-  <div class="brand"><img src="icon-192.png" width="34" height="34" alt="" aria-hidden="true"><span>Slime<br><em>Atölyesi</em></span></div>
+  <div class="brand"><img src="icon-192.png" width="36" height="36" alt="" aria-hidden="true"><span class="holo-txt">Slime<br>Atölyesi</span></div>
+  <div class="namebox">
+    <div class="namebar"><input id="sName" type="text" maxlength="22" aria-label="Slime'ının adı" spellcheck="false"><button class="g-btn sm" id="bDice" type="button" aria-label="Rastgele isim" title="Rastgele isim">🎲</button></div>
+    <div class="mixpill" id="mixBox" hidden><span>Karışım</span><div class="bar"><i id="mMix"></i></div><b id="mMixT">%0</b></div>
+  </div>
   <div class="top-act">
-    <button class="ic" id="bSound" type="button" aria-label="Sesi kapat" title="Ses">🔊</button>
-    <button class="ic" id="bLight" type="button" aria-label="Işıkları kapat" title="Işıklar">💡</button>
+    <button class="g-btn" id="bSound" type="button" aria-label="Sesi kapat" title="Ses">🔊</button>
     <a class="donate" href="https://www.shopier.com/TheGELISIM/54128400" target="_blank" rel="noopener">☕ <span>Destek ol</span></a>
   </div>
 </header>
 
-<div class="namebar">
-  <input id="sName" type="text" maxlength="22" aria-label="Slime'ının adı" spellcheck="false">
-  <button class="ic sm" id="bDice" type="button" aria-label="Rastgele isim" title="Rastgele isim">🎲</button>
-</div>
-
-<div class="meters" aria-live="polite">
-  <div class="meter"><span>Kıvam</span><div class="bar"><i id="mFirm"></i></div><b id="mFirmT">Yumuşacık</b></div>
-  <div class="meter" id="mixBox" hidden><span>Karışım</span><div class="bar mix"><i id="mMix"></i></div><b id="mMixT">%0</b></div>
-</div>
-
 <aside class="side">
-  <button class="sbtn" id="bSurprise" type="button"><span>✨</span>Sürpriz</button>
-  <button class="sbtn" id="bSave" type="button"><span>💾</span>Kaydet</button>
-  <button class="sbtn" id="bShare" type="button"><span>📸</span>Paylaş</button>
-  <button class="sbtn" id="bGallery" type="button"><span>🍯</span>Kavanoz</button>
-  <button class="sbtn" id="bReset" type="button"><span>↺</span>Baştan</button>
+  <button class="s-btn" id="bSurprise" type="button"><span>✨</span>Sürpriz</button>
+  <button class="s-btn" id="bSave" type="button"><span>💾</span>Kaydet</button>
+  <button class="s-btn" id="bShare" type="button"><span>📸</span>Paylaş</button>
+  <button class="s-btn" id="bGallery" type="button"><span>🍯</span>Kavanoz</button>
+  <button class="s-btn" id="bReset" type="button"><span>↺</span>Baştan</button>
 </aside>
 
-<p class="hint" id="hint">Dokun · basılı tut · çek · yoğur</p>
+<div class="toolpill" id="toolPill" aria-live="polite"></div>
 
-<section class="drawer" aria-label="Malzemeler">
+<section class="dock" aria-label="Araçlar">
   <nav class="tabs" role="tablist" id="tabs"></nav>
-  <div class="shelf" id="shelf" role="list"></div>
+  <div class="tiles" id="tiles" role="list"></div>
 </section>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="tapmark" id="tapMark" aria-hidden="true"></div>
 
-<!-- Kavanoz / koleksiyon -->
 <div class="modal" id="mGallery" hidden>
   <div class="sheet">
-    <div class="sheet-h"><h2>Slime kavanozun</h2><button class="ic" data-close type="button" aria-label="Kapat">✕</button></div>
-    <p class="muted">Kaydettiğin slime'lar burada durur. Birine dokun, masaya geri gelsin.</p>
+    <div class="sheet-h"><h2>Slime kavanozun</h2><button class="g-btn" data-close type="button" aria-label="Kapat">✕</button></div>
+    <p class="muted">Kaydettiğin slime'lar burada. Birine dokun, boşluğa geri gelsin.</p>
     <div class="jars" id="jars"></div>
     <div class="sheet-foot">
       <p>Slime Atölyesi reklamsız ve ücretsiz. Beğendiysen bir kahve ısmarlayabilirsin.</p>
@@ -79,10 +72,9 @@
   </div>
 </div>
 
-<!-- Paylaş -->
 <div class="modal" id="mShare" hidden>
   <div class="sheet">
-    <div class="sheet-h"><h2>Slime kartın hazır</h2><button class="ic" data-close type="button" aria-label="Kapat">✕</button></div>
+    <div class="sheet-h"><h2>Slime kartın hazır</h2><button class="g-btn" data-close type="button" aria-label="Kapat">✕</button></div>
     <img id="shareImg" class="share-img" alt="Slime paylaşım kartı">
     <div class="share-row">
       <button class="btn primary" id="bShareGo" type="button">Paylaş</button>
@@ -92,10 +84,10 @@
   </div>
 </div>
 
-<noscript><p class="noscript">Slime'ın canlanması için JavaScript gerekli.</p></noscript>
+<noscript><p class="nogl">Slime'ın canlanması için JavaScript gerekli.</p></noscript>
 <p class="nogl" id="nogl" hidden>Bu tarayıcı 3D çizimi desteklemiyor gibi görünüyor. Chrome, Safari ya da Firefox'un güncel sürümüyle tekrar dene.</p>
 
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=2"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script>/* Ziyaret sayacı: Her Gün 1 Proje ana sayfasındaki "En çok ziyaret edilenler" için. Cihaz başına günde 1 kez sayılır. */(function(){try{var k='slime-atolyesi',d=new Date().toISOString().slice(0,10),m='hg1v:'+k;if(localStorage.getItem(m)===d)return;localStorage.setItem(m,d);fetch('https://abacus.jasoncameron.dev/hit/hergun1proje/'+k,{keepalive:true}).catch(function(){})}catch(e){}})();</script>
 </body>
