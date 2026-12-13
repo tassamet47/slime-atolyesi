@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <meta name="description" content="Holografik boşlukta süzülen 3D slime. Parmağını sok, yoğur, sık, çek, tokatla, kes; gerçek ASMR seslerini dinle. Rengini, bazını, süslerini sen seç.">
 <meta name="theme-color" content="#0B0820">
 <link rel="manifest" href="manifest.webmanifest">
@@ -28,13 +28,12 @@
 <div id="hgi" aria-hidden="true"><div class="hgi-r"></div><div class="hgi-r"></div><div class="hgi-r"></div><div class="hgi-b"></div><div class="hgi-t" id="hgiT"><b>Slime Atölyesi</b><small>DÜRT · YOĞUR · DİNLE</small></div></div>
 <script>(function(){var o=document.getElementById('hgi');if(!o)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){o.remove();return}var done=0,tm=[];function later(f,ms){tm.push(setTimeout(f,ms))}function x(){if(done)return;done=1;tm.forEach(clearTimeout);o.classList.add('hgi-out');setTimeout(function(){o.remove()},700)}o.addEventListener('click',x);later(function(){document.getElementById('hgiT').classList.add('on')},900);later(x,2800);})();</script>
 
-<canvas id="stage" aria-label="Boşlukta süzülen üç boyutlu slime. Sol tıkla sürükleyerek çevir, sağ tıkla seçili hareketi uygula." role="img"></canvas>
+<canvas id="stage" aria-label="Boşlukta süzülen üç boyutlu slime. Sol tıkla sürükleyerek çevir, sağ tıkla seçili hareketi uygula, çift tıkla görünümü sıfırla." role="img"></canvas>
 
 <header class="top">
   <div class="brand"><img src="icon-192.png" width="36" height="36" alt="" aria-hidden="true"><span class="holo-txt">Slime<br>Atölyesi</span></div>
   <div class="namebox">
     <div class="namebar"><input id="sName" type="text" maxlength="22" aria-label="Slime'ının adı" spellcheck="false"><button class="g-btn sm" id="bDice" type="button" aria-label="Rastgele isim" title="Rastgele isim">🎲</button></div>
-    <div class="mixpill" id="mixBox" hidden><span>Karışım</span><div class="bar"><i id="mMix"></i></div><b id="mMixT">%0</b></div>
   </div>
   <div class="top-act">
     <button class="g-btn" id="bSound" type="button" aria-label="Sesi kapat" title="Ses">🔊</button>
@@ -49,6 +48,8 @@
   <button class="s-btn" id="bGallery" type="button"><span>🍯</span>Kavanoz</button>
   <button class="s-btn" id="bReset" type="button"><span>↺</span>Baştan</button>
 </aside>
+
+<nav class="acts" id="acts" aria-label="Hareketler"></nav>
 
 <div class="toolpill" id="toolPill" aria-live="polite"></div>
 
@@ -87,7 +88,7 @@
 <noscript><p class="nogl">Slime'ın canlanması için JavaScript gerekli.</p></noscript>
 <p class="nogl" id="nogl" hidden>Bu tarayıcı 3D çizimi desteklemiyor gibi görünüyor. Chrome, Safari ya da Firefox'un güncel sürümüyle tekrar dene.</p>
 
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script>/* Ziyaret sayacı: Her Gün 1 Proje ana sayfasındaki "En çok ziyaret edilenler" için. Cihaz başına günde 1 kez sayılır. */(function(){try{var k='slime-atolyesi',d=new Date().toISOString().slice(0,10),m='hg1v:'+k;if(localStorage.getItem(m)===d)return;localStorage.setItem(m,d);fetch('https://abacus.jasoncameron.dev/hit/hergun1proje/'+k,{keepalive:true}).catch(function(){})}catch(e){}})();</script>
 </body>

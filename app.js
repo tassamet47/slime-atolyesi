@@ -122,7 +122,7 @@ const Sfx = {
    ========================================================= */
 const S = {
   name: randomName(), base: 'glossy', act: 0, shape: 'round',
-  color: new THREE.Color('#ffffff'), dyes: 0, mix: null,
+  color: new THREE.Color('#ffffff'), dyes: 0, patches: [],
   eff: { metal: false, holo: false, pearl: false, glow: false },
   placed: []      // { t: tür, d: [x,y,z] yön }
 };
@@ -249,20 +249,24 @@ function setShape(id, instant) {
   if (instant) { BASE.set(baseTo); morph = 1; } else morph = 0;
 }
 
-const uni = { uSwirlCol: { value: new THREE.Color() }, uSwirl: { value: 0 }, uFreq: { value: 1.5 }, uSeed: { value: V3() }, uHit: { value: V3(0, 1, 0) }, uSpread: { value: .6 }, uStripe: { value: 0 } };
+const MAXP = 8;
+const uni = { uPCol: { value: Array.from({ length: MAXP }, () => new THREE.Color()) }, uPHit: { value: Array.from({ length: MAXP }, () => V3(0, 1, 0)) }, uPPar: { value: Array.from({ length: MAXP }, () => new THREE.Vector4()) } };
 const slimeMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff });
 slimeMat.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, uni);
   sh.vertexShader = 'attribute vec3 aU;\nvarying vec3 vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = aU;');
-  sh.fragmentShader = 'varying vec3 vU;\nuniform vec3 uSwirlCol;uniform float uSwirl;uniform float uFreq;uniform vec3 uSeed;uniform vec3 uHit;uniform float uSpread;uniform float uStripe;\n' + NOISE_GLSL + '\n' +
+  sh.fragmentShader = 'varying vec3 vU;\nuniform vec3 uPCol[8];uniform vec3 uPHit[8];uniform vec4 uPPar[8];\n' + NOISE_GLSL + '\n' +
     sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-    if (uSwirl > .001) {
-      vec3 q = vU * uFreq + uSeed;
+    for (int i = 0; i < 8; i++) {
+      vec4 pp = uPPar[i];
+      if (pp.w < .5) continue;
+      float fi = float(i), k = pp.y, fq = 1.4 + k * 3.6;
+      vec3 q = vU * fq + vec3(pp.z, pp.z * 1.7, pp.z * .6);
       float n = slNoise(q) + .5 * slNoise(q * 2.1 + 3.7);
-      float st = sin(dot(vU, vec3(.7, 1.3, .4)) * uFreq * 1.7 + n * 3.4);
-      float stripes = smoothstep(.05, .4, st);
-      float blob = 1. - smoothstep(uSpread - .45, uSpread, distance(vU, uHit) + n * .18);
-      diffuseColor.rgb = mix(diffuseColor.rgb, uSwirlCol, blob * mix(1., stripes, uStripe) * uSwirl);
+      float st = sin(dot(vU, vec3(.7 + .13 * fi, 1.3 - .17 * fi, .4 + .21 * fi)) * fq * 1.7 + n * 3.4 + pp.z);
+      float stripes = smoothstep(.48, .74, st);
+      float blob = 1. - smoothstep(pp.x - .45, pp.x, distance(vU, uPHit[i]) + n * .18);
+      diffuseColor.rgb = mix(diffuseColor.rgb, uPCol[i], blob * mix(1., stripes, clamp(k * 2.5, 0., 1.)));
     }`);
 };
 const holder = new THREE.Group(); scene.add(holder);
@@ -398,7 +402,7 @@ const bubbles = [];
    MALZEME & RENK
    ========================================================= */
 const white = new THREE.Color('#ffffff'), displayCol = new THREE.Color();
-function currentColor(out) { out.copy(S.color); if (S.mix) out.lerp(S.mix.to, easeK(S.mix.k)); return out; }
+function currentColor(out) { return out.copy(S.color); }
 function applyMaterial() {
   const b = baseDef(), m = slimeMat;
   m.transmission = 0; m.thickness = 0; m.roughness = .2; m.metalness = 0; m.clearcoat = 0; m.clearcoatRoughness = .1;
@@ -417,25 +421,27 @@ function updateColors() {
   const b = baseDef(), m = slimeMat;
   currentColor(displayCol);
   const shown = displayCol.clone().lerp(white, b.pastel);
-  if (b.id === 'clear') { m.color.copy(shown).lerp(white, .15); m.attenuationColor.copy(shown); m.attenuationDistance = S.dyes ? .7 : Infinity; }
+  if (b.id === 'clear') { m.color.copy(shown).lerp(white, .15); m.attenuationColor.copy(shown); m.attenuationDistance = S.color.getHex() !== 0xffffff ? .9 : Infinity; }
   else m.color.copy(shown);
   if (S.eff.glow) { m.emissive.copy(shown).lerp(new THREE.Color('#d8ff8a'), S.dyes ? .2 : .7); m.emissiveIntensity = .45; }
-  if (S.mix) {
-    uni.uSwirlCol.value.copy(S.mix.dye).lerp(white, b.pastel * .6);
-    const k = S.mix.k; uni.uSwirl.value = 1 - easeK(k); uni.uSpread.value = S.mix.spread; uni.uStripe.value = clamp(k * 3, 0, 1); uni.uFreq.value = 1.4 + k * 4.5;
-  } else uni.uSwirl.value = 0;
+  syncPatches();
 }
+function syncPatches() {
+  const b = baseDef();
+  for (let i = 0; i < MAXP; i++) {
+    const p = S.patches[i];
+    if (!p) { uni.uPPar.value[i].w = 0; continue; }
+    uni.uPCol.value[i].copy(p.col).lerp(white, b.pastel * .6);
+    uni.uPHit.value[i].copy(p.hit);
+    uni.uPPar.value[i].set(p.spread, p.k, p.seed, 1);
+  }
+}
+// yoğurdukça lekeler yayılır ve mermer şeritlere dönüşür; renkler birbirini silmez
 function knead(x) {
-  if (!S.mix || x <= 0) return;
+  if (!S.patches.length || x <= 0) return;
   const slow = S.base === 'butter' ? 1.5 : S.base === 'fluffy' ? 1.2 : 1;
-  S.mix.k = Math.min(1, S.mix.k + x / slow); S.mix.spread = Math.min(2.6, S.mix.spread + x * 3.2);
-  if (S.mix.k >= 1) { currentColor(S.color); S.mix = null; toast('Renkler tamamen karıştı ✨'); Sfx.ding(); setTimeout(() => { if (!S.mix) $('mixBox').hidden = true; }, 900); }
-  updateMixMeter(); updateColors(); markDirty();
-}
-function updateMixMeter() {
-  const k = S.mix ? S.mix.k : 1;
-  $('mMix').style.width = (k * 100).toFixed(0) + '%';
-  $('mMixT').textContent = k < .02 ? 'Mermer gibi' : k >= 1 ? 'Karıştı!' : '%' + Math.round(k * 100);
+  S.patches.forEach(p => { p.k = Math.min(1, p.k + x / slow); p.spread = Math.min(2.6, p.spread + x * 3.2); });
+  syncPatches(); markDirty();
 }
 
 /* =========================================================
@@ -665,13 +671,10 @@ function applyTool(c) {
     const d = DYES[tool.id];
     flyDrop(d.c, c, () => {
       Sfx.play('plop', { gain: 1 }); addDent({ c: c.dir, w: .06, v: 2 });
-      if (S.mix) currentColor(S.color);
-      const dye = new THREE.Color(d.c);
-      const to = d.c === '#FFFFFF' ? S.color.clone().lerp(white, .45) : S.dyes === 0 ? dye.clone().lerp(white, .18) : S.color.clone().lerp(dye, .55);
-      S.mix = { to, dye, k: 0, spread: .6, hit: c.dir.clone() };
-      uni.uHit.value.copy(c.dir); uni.uSeed.value.set(rand(0, 50), rand(0, 50), rand(0, 50));
-      S.dyes++; $('mixBox').hidden = false; updateMixMeter(); updateColors(); markDirty();
-      hintOnce('mix', 'Rengi karıştırmak için Yoğur ya da Sık hareketini dene');
+      if (S.patches.length >= MAXP) { const old = S.patches.shift(); S.color.lerp(old.col, .3); }
+      S.patches.push({ col: new THREE.Color(d.c), hit: c.dir.clone(), spread: .55, k: 0, seed: rand(0, 50) });
+      S.dyes++; updateColors(); markDirty();
+      hintOnce('mix', 'Başka renkler de damlat, sonra Yoğur: rengarenk mermer olsun');
     });
     return;
   }
@@ -689,15 +692,14 @@ function applyTool(c) {
 /* =========================================================
    ARAYÜZ
    ========================================================= */
-const TABS = [{ id: 'act', nm: '✋ Hareket' }, { id: 'add', nm: '✨ Süs' }, { id: 'dye', nm: '🎨 Renk' }, { id: 'base', nm: '🧴 Baz' }, { id: 'fx', nm: '🌈 Efekt' }, { id: 'shape', nm: '🔷 Şekil' }];
-let tab = 'act';
+const TABS = [{ id: 'add', nm: '✨ Süs' }, { id: 'dye', nm: '🎨 Renk' }, { id: 'base', nm: '🧴 Baz' }, { id: 'fx', nm: '🌈 Efekt' }, { id: 'shape', nm: '🔷 Şekil' }];
+let tab = 'add';
 const bubblesIc = '<span class="bubbles"><i style="left:2px;top:14px;width:18px;height:18px"></i><i style="left:18px;top:4px;width:14px;height:14px"></i><i style="left:22px;top:22px;width:12px;height:12px"></i></span>';
 function renderTabs() { $('tabs').innerHTML = TABS.map(t => `<button class="tab" role="tab" aria-selected="${t.id === tab}" data-tab="${t.id}">${t.nm}</button>`).join(''); }
 const tileH = (k, v, ic, nm, on, extra = '') => `<button class="tile${on ? ' on' : ''}" role="listitem" data-k="${k}" data-v="${v}">${extra}<span class="ic">${ic}</span><span class="nm">${nm}</span></button>`;
 function renderTiles() {
   let h = '';
-  if (tab === 'act') h = ACTIONS.map(a => tileH('act', a.id, a.ic === 'bubbles' ? bubblesIc : a.ic, a.nm, tool.kind === 'act' && tool.id === a.id)).join('');
-  else if (tab === 'add') {
+  if (tab === 'add') {
     h = ADDONS.map(a => { const n = S.placed.filter(p => p.t === a.id).length; return tileH('add', a.id, a.ic, a.nm, tool.kind === 'add' && tool.id === a.id, n ? `<span class="cnt">${n}</span>` : ''); }).join('');
     h += tileH('clean', 'x', '🧹', 'Ayıkla', false);
   }
@@ -706,19 +708,21 @@ function renderTiles() {
   else if (tab === 'fx') h = EFFECTS.map(e => tileH('fx', e.id, `<span class="orb" style="--f:${e.f}"></span>`, e.nm, S.eff[e.id])).join('');
   else if (tab === 'shape') h = SHAPES.map(s => tileH('shape', s.id, `<span class="shape"><svg viewBox="0 0 40 36" fill="rgba(255,170,235,.85)" stroke="#fff" stroke-width="2" stroke-linejoin="round">${s.svg}</svg></span>`, s.nm, S.shape === s.id)).join('');
   $('tiles').innerHTML = h;
+  $('acts').innerHTML = ACTIONS.map(a => `<button class="a-btn${tool.kind === 'act' && tool.id === a.id ? ' on' : ''}" data-act="${a.id}" title="${a.nm}"><span class="ic">${a.ic === 'bubbles' ? bubblesIc : a.ic}</span><span class="nm">${a.nm}</span></button>`).join('');
 }
+$('acts').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; Sfx.init(); setTool('act', b.dataset.act); });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; renderTabs(); renderTiles(); $('tiles').scrollLeft = 0; Sfx.init(); });
 const firmLabel = () => S.act <= -2 ? 'Yapış yapış' : S.act <= 0 ? 'Yumuşacık' : S.act <= 2 ? 'Tam kıvamında' : 'Lastik gibi';
 $('tiles').addEventListener('click', e => {
   const b = e.target.closest('.tile'); if (!b) return; Sfx.init();
   const k = b.dataset.k, v = b.dataset.v;
-  if (k === 'act' || k === 'add') setTool(k, v);
+  if (k === 'add') setTool(k, v);
   else if (k === 'dye') setTool('dye', +v);
-  else if (k === 'clean') { if (!S.placed.length) toast('Ayıklanacak süs yok'); else { clearItems(); Sfx.play('slurp', { gain: .6 }); toast('Süsler ayıklandı'); markDirty(); } }
-  else if (k === 'base') { if (S.base !== v) { S.base = v; applyMaterial(); refreshDepths(); Sfx.play('squelch'); sqAxis.set(0, 1, 0); sqV += 1.5; markDirty(); } }
-  else if (k === 'firm') { const before = S.act; S.act = clamp(S.act + (v === 'act' ? 1 : -1), -3, 4); if (S.act === before) toast(v === 'act' ? 'Daha fazla aktivatör onu taş yapar!' : 'Daha yumuşak olursa akıp gider!'); else { Sfx.play('plop'); sqV += .8; toast('Kıvam: ' + firmLabel()); markDirty(); } }
-  else if (k === 'fx') { S.eff[v] = !S.eff[v]; applyMaterial(); Sfx.shimmer(10); markDirty(); }
-  else if (k === 'shape') { if (S.shape !== v) { setShape(v); Sfx.play('squish'); sqAxis.set(0, 1, 0); sqV -= 2; markDirty(); } }
+  else if (k === 'clean') { if (!S.placed.length) toast('Ayıklanacak süs yok'); else { clearItems(); toast('Süsler ayıklandı'); markDirty(); } }
+  else if (k === 'base') { if (S.base !== v) { S.base = v; applyMaterial(); refreshDepths(); sqAxis.set(0, 1, 0); sqV += 1.5; markDirty(); } }
+  else if (k === 'firm') { const before = S.act; S.act = clamp(S.act + (v === 'act' ? 1 : -1), -3, 4); if (S.act === before) toast(v === 'act' ? 'Daha fazla aktivatör onu taş yapar!' : 'Daha yumuşak olursa akıp gider!'); else { sqV += .8; toast('Kıvam: ' + firmLabel()); markDirty(); } }
+  else if (k === 'fx') { S.eff[v] = !S.eff[v]; applyMaterial(); markDirty(); }
+  else if (k === 'shape') { if (S.shape !== v) { setShape(v); sqAxis.set(0, 1, 0); sqV -= 2; markDirty(); } }
   renderTiles();
 });
 
@@ -759,9 +763,9 @@ function hintOnce(id, msg) { if (seenHints[id]) return; seenHints[id] = 1; local
 const nameInput = $('sName');
 nameInput.addEventListener('input', () => { S.name = nameInput.value.trim() || 'İsimsiz Slime'; markDirty(); });
 nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') nameInput.blur(); });
-$('bDice').addEventListener('click', () => { S.name = randomName(); nameInput.value = S.name; Sfx.init(); Sfx.play('pop', { gain: .5 }); markDirty(); });
+$('bDice').addEventListener('click', () => { S.name = randomName(); nameInput.value = S.name; Sfx.init(); markDirty(); });
 function syncSoundBtn() { const b = $('bSound'); b.textContent = Sfx.on ? '🔊' : '🔇'; b.setAttribute('aria-label', Sfx.on ? 'Sesi kapat' : 'Sesi aç'); }
-$('bSound').addEventListener('click', () => { Sfx.init(); Sfx.setOn(!Sfx.on); syncSoundBtn(); if (Sfx.on) Sfx.play('pop'); });
+$('bSound').addEventListener('click', () => { Sfx.init(); Sfx.setOn(!Sfx.on); syncSoundBtn(); });
 
 /* =========================================================
    GİRDİ: sol tık sürükle = çevir, sağ tık = uygula
@@ -769,12 +773,20 @@ $('bSound').addEventListener('click', () => { Sfx.init(); Sfx.setOn(!Sfx.on); sy
    ========================================================= */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const ptrs = new Map();
-let drag = null, rotVX = 0, rotVY = 0, pinch = null, lastInput = performance.now(), zoom = 1;
+let drag = null, pinch = null, lastInput = performance.now(), zoom = 1;
+// yaw serbest, pitch sınırlı; hedefe yumuşak takip + bırakınca savurma ataleti
+let yaw = 0, pitch = .15, yawT = 0, pitchT = .15, velX = 0, velY = 0, moves = [];
+const ROT = .011;
 function setNdc(x, y) { const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1); }
 function hitAt(x, y) { setNdc(x, y); ray.setFromCamera(ndc, camera); return ray.intersectObject(slime, false)[0] || null; }
-function rotateBy(dx, dy) {
-  holder.quaternion.premultiply(_q.setFromAxisAngle(V3(0, 1, 0), dx * .008));
-  holder.quaternion.premultiply(_q.setFromAxisAngle(V3(1, 0, 0), dy * .008));
+function rotateBy(dx, dy) { yawT += dx * ROT; pitchT = clamp(pitchT + dy * ROT, -1.25, 1.25); }
+function startDrag() { velX = velY = 0; moves = []; }
+function releaseDrag() {
+  const now = performance.now(), rec = moves.filter(m => now - m.t < 90);
+  if (rec.length >= 2 && now - rec[rec.length - 1].t < 40) {
+    const span = Math.max(16, now - rec[0].t), sx = rec.reduce((a, m) => a + m.dx, 0), sy = rec.reduce((a, m) => a + m.dy, 0);
+    velX = clamp(sx / span * 16, -40, 40); velY = clamp(sy / span * 16, -40, 40);
+  } else velX = velY = 0;
 }
 function tapMark(x, y) { const m = $('tapMark'); m.style.left = x + 'px'; m.style.top = y + 'px'; m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); }
 function applyAt(x, y) {
@@ -790,14 +802,14 @@ canvas.addEventListener('pointerdown', e => {
     if (e.button === 2) { applyAt(e.clientX, e.clientY); return; }
     if (e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, mouse: true }; rotVX = rotVY = 0; canvas.style.cursor = 'grabbing'; aim.visible = false;
+    drag = { x: e.clientX, y: e.clientY, mouse: true }; startDrag(); canvas.style.cursor = 'grabbing'; aim.visible = false;
     return;
   }
   canvas.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom }; drag = null; return; }
   drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false };
-  rotVX = rotVY = 0;
+  startDrag();
 });
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse' && !drag) { updateHover(e.clientX, e.clientY); return; }
@@ -806,17 +818,24 @@ canvas.addEventListener('pointermove', e => {
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
   if (!drag.mouse && !drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 9) return;
-  drag.moved = true; rotateBy(dx, dy); rotVX = dx; rotVY = dy; lastInput = performance.now();
+  drag.moved = true; rotateBy(dx, dy); moves.push({ t: performance.now(), dx, dy }); if (moves.length > 12) moves.shift(); lastInput = performance.now();
 });
 function endPtr(e) {
-  if (e.pointerType === 'mouse') { if (drag && e.button === 0) { drag = null; canvas.style.cursor = toolCursor(); } return; }
+  if (e.pointerType === 'mouse') { if (drag && e.button === 0) { releaseDrag(); drag = null; canvas.style.cursor = toolCursor(); } return; }
   ptrs.delete(e.pointerId);
   if (pinch) { if (ptrs.size < 2) pinch = null; drag = null; return; }
   if (drag && !drag.moved && performance.now() - drag.t < 450) applyAt(e.clientX, e.clientY);
+  else if (drag) releaseDrag();
   drag = null;
 }
 canvas.addEventListener('pointerup', endPtr);
 canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('dblclick', () => { yawT = Math.round(yaw / (Math.PI * 2)) * Math.PI * 2; pitchT = .15; velX = velY = 0; lastInput = performance.now(); });
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const m = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key];
+  if (m) { e.preventDefault(); rotateBy(m[0], m[1]); lastInput = performance.now(); }
+});
 canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = clamp(zoom * (1 + Math.sign(e.deltaY) * .08), .6, 1.7); resize(); }, { passive: false });
 
 /* imleç altındaki holo nişan halkası */
@@ -839,7 +858,8 @@ function resize() {
   const d = Math.max(2.3 / t, 1.8 / (t * camera.aspect)) * zoom;
   camera.position.set(0, d * .1, d); camera.lookAt(0, 0, 0);
   const dockH = document.querySelector('.dock').offsetHeight + 20, topH = 80;
-  camera.setViewOffset(W, H, 0, Math.round((dockH - topH) / 2), W, H);
+  const actsW = W < 640 ? document.getElementById('acts').offsetWidth + 10 : 0;
+  camera.setViewOffset(W, H, -Math.round(actsW / 2), Math.round((dockH - topH) / 2), W, H);
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -929,14 +949,16 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i], t = clamp((now - tw.t0) / tw.ms, 0, 1); tw.fn(t); if (t >= 1) { tweens.splice(i, 1); tw.res(); } }
   for (let i = 0; i < 3; i++) step(dt / 3);
-  if (!drag && (Math.abs(rotVX) > .01 || Math.abs(rotVY) > .01)) { rotateBy(rotVX, rotVY); rotVX *= .92; rotVY *= .92; }
-  if (!drag && !busy && now - lastInput > 5000) holder.quaternion.premultiply(_q.setFromAxisAngle(Yv, dt * .18));
+  if (!drag && (Math.abs(velX) > .05 || Math.abs(velY) > .05)) { rotateBy(velX * dt * 60, velY * dt * 60); const dec = Math.pow(.04, dt); velX *= dec; velY *= dec; }
+  if (!drag && !busy && now - lastInput > 7000) yawT += dt * .15;
+  const fol = 1 - Math.pow(.0005, dt); yaw += (yawT - yaw) * fol; pitch += (pitchT - pitch) * fol;
+  holder.rotation.set(pitch, yaw, 0);
   holder.position.y = Math.sin(now / 1000 * 1.1) * .06;
   slime.scale.lerp(tmpS.setScalar(baseDef().vol), .1);
   deform(now / 1000); placeItems(now); updateFallers(now);
   bgU.uT.value = ringU.uT.value = now / 1000;
   ring.rotation.z = now / 9000;
-  if (S.mix && S.mix.spread < .9) { S.mix.spread += dt * .02; uni.uSpread.value = S.mix.spread; }
+  for (const p of S.patches) if (p.spread < .85) { p.spread += dt * .02; syncPatches(); }
   renderer.render(scene, camera);
   if (dirty && (saveTimer += dt) > 1) { dirty = false; saveTimer = 0; saveCurrent(); }
 }
@@ -946,7 +968,7 @@ function frame(now) {
    ========================================================= */
 function recipe() {
   return { v: 2, name: S.name, base: S.base, act: S.act, shape: S.shape, color: '#' + S.color.getHexString(), dyes: S.dyes,
-    mix: S.mix ? { to: '#' + S.mix.to.getHexString(), dye: '#' + S.mix.dye.getHexString(), k: S.mix.k, spread: S.mix.spread, hit: S.mix.hit.toArray(), seed: uni.uSeed.value.toArray() } : null,
+    patches: S.patches.map(p => ({ c: '#' + p.col.getHexString(), h: p.hit.toArray().map(v => +v.toFixed(3)), s: +p.spread.toFixed(3), k: +p.k.toFixed(3), z: +p.seed.toFixed(2) })),
     eff: { ...S.eff }, placed: S.placed.slice() };
 }
 function applyRecipe(r, silent) {
@@ -954,13 +976,13 @@ function applyRecipe(r, silent) {
   S.base = BASES.some(b => b.id === r.base) ? r.base : 'glossy';
   S.act = r.act || 0; S.color.set(r.color || '#ffffff'); S.dyes = r.dyes || 0;
   S.eff = Object.assign({ metal: false, holo: false, pearl: false, glow: false }, r.eff || {});
-  if (r.mix) { S.mix = { to: new THREE.Color(r.mix.to), dye: new THREE.Color(r.mix.dye), k: r.mix.k, spread: r.mix.spread, hit: V3().fromArray(r.mix.hit) }; uni.uHit.value.copy(S.mix.hit); uni.uSeed.value.fromArray(r.mix.seed); } else S.mix = null;
-  $('mixBox').hidden = !S.mix; updateMixMeter();
+  S.patches = (r.patches || []).slice(-MAXP).map(p => ({ col: new THREE.Color(p.c), hit: V3().fromArray(p.h).normalize(), spread: p.s, k: p.k, seed: p.z }));
+  if (r.mix && !r.patches) S.patches.push({ col: new THREE.Color(r.mix.dye), hit: V3().fromArray(r.mix.hit).normalize(), spread: r.mix.spread, k: r.mix.k, seed: rand(0, 50) });
   clearItems();
   (r.placed || []).forEach(p => { if (placeAddon(p.t, V3().fromArray(p.d).normalize(), true)) S.placed.push(p); });
   setShape(SHAPES.some(s => s.id === r.shape) ? r.shape : 'round', silent);
   applyMaterial(); renderTiles();
-  if (!silent) { sqAxis.set(0, 1, 0); sqV -= 2; Sfx.play('squish'); }
+  if (!silent) { sqAxis.set(0, 1, 0); sqV -= 2; }
 }
 function saveCurrent() { try { localStorage.setItem('slime:cur2', JSON.stringify(recipe())); } catch (e) { } }
 function loadJar() { try { return JSON.parse(localStorage.getItem('slime:jar2') || '[]'); } catch (e) { return []; } }
@@ -974,7 +996,7 @@ function slimeShot(size) {
 $('bSave').addEventListener('click', () => {
   Sfx.init(); const jar = loadJar();
   jar.unshift({ ...recipe(), img: slimeShot(240).toDataURL('image/jpeg', .82), t: Date.now() }); while (jar.length > 12) jar.pop();
-  try { localStorage.setItem('slime:jar2', JSON.stringify(jar)); toast('Kavanoza kondu: ' + S.name + ' 🍯'); Sfx.ding(); } catch (e) { toast('Kavanoz dolu, eski bir slime\'ı sil'); }
+  try { localStorage.setItem('slime:jar2', JSON.stringify(jar)); toast('Kavanoza kondu: ' + S.name + ' 🍯'); } catch (e) { toast('Kavanoz dolu, eski bir slime\'ı sil'); }
 });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function renderJars() { const jar = loadJar(); $('jars').innerHTML = jar.length ? jar.map((r, i) => `<div class="jarc" data-i="${i}"><img src="${r.img}" alt=""><b>${esc(r.name)}</b><button class="del" data-del="${i}" aria-label="${esc(r.name)} sil">✕</button></div>`).join('') : '<div class="empty">Kavanozun boş. Bir slime yap ve 💾 Kaydet\'e bas.</div>'; }
@@ -990,13 +1012,13 @@ const rDir = () => V3(rand(-1, 1), rand(-.4, 1), rand(-.2, 1)).normalize();
 $('bSurprise').addEventListener('click', () => {
   Sfx.init();
   const d1 = new THREE.Color(pick(DYES.slice(0, 8)).c);
-  const r = { name: randomName(), base: pick(BASES).id, act: (Math.random() * 3 | 0) - 1, shape: pick(SHAPES).id, color: '#' + d1.clone().lerp(white, .18).getHexString(), dyes: 1, eff: {}, placed: [] };
-  if (Math.random() < .55) { const d2 = new THREE.Color(pick(DYES.slice(0, 8)).c); r.mix = { to: '#' + new THREE.Color(r.color).lerp(d2, .55).getHexString(), dye: '#' + d2.getHexString(), k: rand(0, .35), spread: rand(1, 2.2), hit: [0, .6, .8], seed: [rand(0, 50), rand(0, 50), rand(0, 50)] }; r.dyes = 2; }
+  const r = { name: randomName(), base: pick(BASES).id, act: (Math.random() * 3 | 0) - 1, shape: pick(SHAPES).id, color: Math.random() < .5 ? '#ffffff' : '#' + d1.clone().lerp(white, .55).getHexString(), dyes: 0, eff: {}, placed: [], patches: [] };
+  for (let i = 0, n = 1 + (Math.random() * 4 | 0); i < n; i++) { r.patches.push({ c: pick(DYES.slice(0, 8)).c, h: rDir().toArray(), s: rand(1.2, 2.6), k: rand(.3, 1), z: rand(0, 50) }); r.dyes++; }
   if (Math.random() < .6) r.eff[pick(EFFECTS).id] = true;
   const adds = ['gold', 'holo', 'silver', 'beads', 'sprink', 'stars', 'hearts'];
   for (let i = 0, n = 2 + (Math.random() * 4 | 0); i < n; i++) { const t = pick(adds), k = t === 'stars' || t === 'hearts' ? 3 : 1; for (let j = 0; j < k; j++) r.placed.push({ t, d: rDir().toArray() }); }
   if (Math.random() < .5) r.placed.push({ t: 'eyes', d: [-.33, .2, .92] }, { t: 'eyes', d: [.33, .2, .92] });
-  applyRecipe(r); Sfx.shimmer(14); markDirty();
+  applyRecipe(r); markDirty();
 });
 $('bReset').addEventListener('click', () => { Sfx.init(); applyRecipe({ name: randomName(), base: 'glossy', shape: 'round', color: '#ffffff', placed: [] }); toast('Tertemiz bir slime hazır'); markDirty(); });
 
@@ -1012,7 +1034,7 @@ async function makeCard() {
   const shot = slimeShot(860), bx = 110, by = 250, bs = 860;
   g.save(); g.beginPath(); g.roundRect(bx, by, bs, bs, 56); g.clip(); g.drawImage(shot, bx, by, bs, bs); g.restore();
   g.lineWidth = 5; g.strokeStyle = holo; g.beginPath(); g.roundRect(bx, by, bs, bs, 56); g.stroke();
-  const tags = [BASES.find(b => b.id === S.base).nm]; if (S.dyes) tags.push(S.dyes + ' damla boya'); if (S.placed.length) tags.push(S.placed.length + ' süs');
+  const tags = [BASES.find(b => b.id === S.base).nm]; if (S.patches.length) tags.push(S.patches.length + ' renk'); if (S.placed.length) tags.push(S.placed.length + ' süs');
   const fx = EFFECTS.filter(e => S.eff[e.id]); if (fx.length) tags.push(fx[0].nm);
   g.font = '800 28px Manrope'; const ws = tags.map(t => g.measureText(t).width + 44), tot = ws.reduce((a, b) => a + b, 0) + (tags.length - 1) * 14; let tx = (W - tot) / 2;
   tags.forEach((t, i) => { g.fillStyle = i ? 'rgba(255,255,255,.12)' : holo; g.beginPath(); g.roundRect(tx, 1145, ws[i], 52, 26); g.fill(); g.fillStyle = i ? '#fff' : '#1a1033'; g.textAlign = 'left'; g.fillText(t, tx + 22, 1181); tx += ws[i] + 14; });
@@ -1021,7 +1043,7 @@ async function makeCard() {
   return c;
 }
 $('bShare').addEventListener('click', async () => {
-  Sfx.init(); Sfx.play('pop', { gain: .5 });
+  Sfx.init();
   const c = await makeCard(); shareBlob = await new Promise(r => c.toBlob(r, 'image/png'));
   $('shareImg').src = URL.createObjectURL(shareBlob);
   $('bShareWa').href = 'https://wa.me/?text=' + encodeURIComponent(`Kendi slime'ımı yaptım: ${S.name} 💖 Sen de yap: ${SITE_URL}`);
@@ -1041,7 +1063,6 @@ renderTabs(); syncSoundBtn();
 setShape('round', true);
 let saved = null; try { saved = JSON.parse(localStorage.getItem('slime:cur2') || 'null'); } catch (e) { }
 if (saved) applyRecipe(saved, true); else { nameInput.value = S.name; applyMaterial(); renderTiles(); }
-holder.quaternion.setFromAxisAngle(V3(1, 0, 0), .12);
 setTool('act', 'poke');
 resize();
 requestAnimationFrame(t => { last = t; frame(t); });
