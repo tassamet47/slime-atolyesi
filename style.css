@@ -128,3 +128,4 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-weight:800;font-size:15px;display:grid;place-items:center;text-decoration:none;color:#fff}
 .btn.primary{background:var(--holo);color:#1a1033;border:0}
 .nogl{position:fixed;inset:auto 16px 45% 16px;z-index:10;background:#1d1547;border:1px solid var(--line);border-radius:16px;padding:16px;font-weight:700;text-align:center}
+@media (max-width:600px){.toast{left:calc(50% + 38px);max-width:calc(100vw - 104px);white-space:normal;text-align:center;border-radius:16px;line-height:1.3}}

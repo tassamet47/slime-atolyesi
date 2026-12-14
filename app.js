@@ -1039,7 +1039,7 @@ async function makeCard() {
   g.font = '800 28px Manrope'; const ws = tags.map(t => g.measureText(t).width + 44), tot = ws.reduce((a, b) => a + b, 0) + (tags.length - 1) * 14; let tx = (W - tot) / 2;
   tags.forEach((t, i) => { g.fillStyle = i ? 'rgba(255,255,255,.12)' : holo; g.beginPath(); g.roundRect(tx, 1145, ws[i], 52, 26); g.fill(); g.fillStyle = i ? '#fff' : '#1a1033'; g.textAlign = 'left'; g.fillText(t, tx + 22, 1181); tx += ws[i] + 14; });
   g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 30px Manrope'; g.fillText('Sen de yap 👉 tassamet47.github.io/slime-atolyesi', W / 2, 1262);
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '700 22px Manrope'; g.fillText('Her Gün 1 Proje · Gün 11 · @1hergunproje', W / 2, 1304);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '700 22px Manrope'; g.fillText('Her Gün 1 Proje · Gün 9 · @1hergunproje', W / 2, 1304);
   return c;
 }
 $('bShare').addEventListener('click', async () => {
