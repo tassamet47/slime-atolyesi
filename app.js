@@ -1042,13 +1042,13 @@ async function makeCard() {
   g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '700 22px Manrope'; g.fillText('Her Gün 1 Proje · Gün 9 · @1hergunproje', W / 2, 1304);
   return c;
 }
-$('bShare').addEventListener('click', async () => {
+$('bShare').addEventListener('click', () => {
   Sfx.init();
-  const c = await makeCard(); shareBlob = await new Promise(r => c.toBlob(r, 'image/png'));
-  $('shareImg').src = URL.createObjectURL(shareBlob);
-  $('bShareWa').href = 'https://wa.me/?text=' + encodeURIComponent(`Kendi slime'ımı yaptım: ${S.name} 💖 Sen de yap: ${SITE_URL}`);
-  $('mShare').hidden = false;
+  HG1X.share({ heading: 'Slime kartın hazır 💖', title: 'Slime Atölyesi', text: `Kendi slime'ımı yaptım: ${S.name}! Sen de yap:`, url: SITE_URL,
+    filename: 'slime-' + S.name.toLowerCase().replace(/\s+/g, '-') + '.png',
+    image: async () => { const c = await makeCard(); return new Promise(r => c.toBlob(r, 'image/png')); } });
 });
+$('bMenu').addEventListener('click', () => { $('mMenu').hidden = false; });
 $('bShareGo').addEventListener('click', async () => {
   const file = new File([shareBlob], 'slime.png', { type: 'image/png' }), text = `Kendi slime'ımı yaptım: ${S.name}! Sen de yap:`;
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text, url: SITE_URL }); else if (navigator.share) await navigator.share({ text, url: SITE_URL, title: 'Slime Atölyesi' }); else { download(); toast('Kart indirildi'); } } catch (e) { }
