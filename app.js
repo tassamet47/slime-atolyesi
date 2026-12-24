@@ -135,9 +135,11 @@ let tool = { kind: 'act', id: 'poke' };
    ========================================================= */
 const canvas = $('stage');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }
+const MOB = matchMedia('(pointer: coarse)').matches || innerWidth < 700, QS = [0.85, 1, 1.4, 2];   // telefonda çözünürlük kademeleri
+let ql = MOB ? 2 : 3;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !MOB }); }
 catch (e) { $('nogl').hidden = false; throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, QS[ql]));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 
@@ -218,7 +220,7 @@ ring.rotation.x = -Math.PI / 2; ring.position.y = -1.32; scene.add(ring);
 /* =========================================================
    SLIME
    ========================================================= */
-let geo = new THREE.IcosahedronGeometry(1, 30);
+let geo = new THREE.IcosahedronGeometry(1, MOB ? 21 : 30);
 geo.deleteAttribute('normal'); geo.deleteAttribute('uv');
 geo = mergeVertices(geo, 1e-4);
 const NV = geo.attributes.position.count;
@@ -867,6 +869,20 @@ addEventListener('resize', resize);
 /* =========================================================
    DÖNGÜ
    ========================================================= */
+/* Akıcılık denetçisi: kare hızı düşerse kaliteyi bir kademe indirir; indirmek işe yaramazsa (ör. pil tasarrufunda 30 fps sınırı) geri alıp bırakır. */
+function makeGov(level, apply, busy) {
+  let n = 0, s = 0, prev = 0, lock = false, warm = 40;
+  return dt => {
+    if (lock || dt <= 0) return;
+    if (busy() || dt > 0.3) { n = s = 0; return; }
+    if (warm-- > 0) return;
+    s += dt; n++; if (s < 1.4) return;
+    const f = n / s; n = s = 0;
+    if (prev) { if (f < prev * 1.06) { lock = true; apply(++level); return; } prev = 0; }
+    if (f < 45 && level > 0) { prev = f; warm = 15; apply(--level); }
+  };
+}
+const govern = makeGov(ql, l => { ql = l; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, QS[l])); resize(); }, () => document.hidden);
 let last = performance.now(), saveTimer = 0, dirty = false;
 function markDirty() { dirty = true; }
 function step(dt) {
@@ -946,7 +962,7 @@ function updateFallers(now) {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const rdt = (now - last) / 1000, dt = Math.min(.05, rdt); last = now; govern(rdt);
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i], t = clamp((now - tw.t0) / tw.ms, 0, 1); tw.fn(t); if (t >= 1) { tweens.splice(i, 1); tw.res(); } }
   for (let i = 0; i < 3; i++) step(dt / 3);
   if (!drag && (Math.abs(velX) > .05 || Math.abs(velY) > .05)) { rotateBy(velX * dt * 60, velY * dt * 60); const dec = Math.pow(.04, dt); velX *= dec; velY *= dec; }
