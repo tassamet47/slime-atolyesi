@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { Gorsel } from './gorsel.js?v=1';
+import * as THREE from 'three'; import { Gorsel } from './gorsel.js?v=2';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
