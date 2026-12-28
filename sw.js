@@ -1,5 +1,5 @@
-const CACHE='slime-atolyesi-v12';
-const FILES=['./','index.html','style.css?v=6','app.js?v=9','gorsel.js?v=2','manifest.webmanifest','icon-192.png'];
+const CACHE='slime-atolyesi-v13';
+const FILES=['./','index.html','style.css?v=6','app.js?v=10','ek.js?v=10','ilerleme.js?v=10','gorsel.js?v=2','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('slime-atolyesi-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;if(e.request.url.includes('abacus.'))return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});

@@ -666,7 +666,7 @@ async function runAction(id, c) {
   if (busy) { queued = { id, c }; return; }
   busy = true; aim.visible = false;
   try { await ACT[id](c); } catch (e) { console.error(e); }
-  hideHands(); busy = false;
+  hideHands(); busy = false; dispatchEvent(new CustomEvent('il',{detail:{hareket:1,yogur:id==='knead'?1:0,_bit:.1}}));
   if (queued) { const q = queued; queued = null; runAction(q.id, q.c); }
 }
 
@@ -687,7 +687,7 @@ function applyTool(c) {
       Sfx.play('plop', { gain: 1 }); addDent({ c: c.dir, w: .06, v: 2 });
       if (S.patches.length >= MAXP) { const old = S.patches.shift(); S.color.lerp(old.col, .3); }
       S.patches.push({ col: new THREE.Color(d.c), hit: c.dir.clone(), spread: .55, k: 0, seed: rand(0, 50) });
-      S.dyes++; updateColors(); markDirty();
+      dispatchEvent(new CustomEvent('il',{detail:{renk:1,_bit:.1}})); S.dyes++; updateColors(); markDirty();
       hintOnce('mix', 'Başka renkler de damlat, sonra Yoğur: rengarenk mermer olsun');
     });
     return;
@@ -699,7 +699,7 @@ function applyTool(c) {
     addDent({ c: c.dir, w: .07, v: 1.5 });
     const g = ADDONS.find(a => a.id === tool.id).geo;
     if (g === 'flake') Sfx.shimmer(16); else if (g === 'bead' || g === 'capsule') Sfx.play('crunch', { gain: .5 }); else Sfx.play('pop', { gain: .7, rate: 1.2 });
-    renderTiles(); markDirty();
+    renderTiles(); markDirty(); dispatchEvent(new CustomEvent('il',{detail:{sus:1,_bit:.1}}));
   }
 }
 
@@ -1025,7 +1025,7 @@ function slimeShot(size) {
 $('bSave').addEventListener('click', () => {
   Sfx.init(); const jar = loadJar();
   jar.unshift({ ...recipe(), img: slimeShot(240).toDataURL('image/jpeg', .82), t: Date.now() }); while (jar.length > 12) jar.pop();
-  try { localStorage.setItem('slime:jar2', JSON.stringify(jar)); toast('Kavanoza kondu: ' + S.name + ' 🍯'); } catch (e) { toast('Kavanoz dolu, eski bir slime\'ı sil'); }
+  try { localStorage.setItem('slime:jar2', JSON.stringify(jar)); dispatchEvent(new CustomEvent('il',{detail:{kavanoz:1,_bit:1}})); toast('Kavanoza kondu: ' + S.name + ' 🍯'); } catch (e) { toast('Kavanoz dolu, eski bir slime\'ı sil'); }
 });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function renderJars() { const jar = loadJar(); $('jars').innerHTML = jar.length ? jar.map((r, i) => `<div class="jarc" data-i="${i}"><img src="${r.img}" alt=""><b>${esc(r.name)}</b><button class="del" data-del="${i}" aria-label="${esc(r.name)} sil">✕</button></div>`).join('') : '<div class="empty">Kavanozun boş. Bir slime yap ve 💾 Kaydet\'e bas.</div>'; }

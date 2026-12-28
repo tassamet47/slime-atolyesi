@@ -26,6 +26,7 @@
 <meta name="robots" content="index,follow,max-image-preview:large">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Slime Atölyesi","keywords":"slime oyunu, ASMR oyunu, stres atma oyunu, rahatlatıcı oyun","url":"https://tassamet47.github.io/slime-atolyesi/","description":"3D slime'ını yoğur, sık, çek, kes ve ASMR seslerini dinle. Rengini ve simini sen seç. İndirmeden oynanan ücretsiz, rahatlatıcı slime oyunu.","subjectOf":{"@type":"Article","headline":"Slime oyunu ve ASMR: Slime Atölyesi rehberi","url":"https://tassamet47.github.io/rehber/slime-atolyesi/"},"gamePlatform":"Web browser","playMode":"SinglePlayer","image":"https://tassamet47.github.io/slime-atolyesi/og-image.png","inLanguage":"tr","applicationCategory":"GameApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"publisher":{"@type":"Organization","name":"Her Gün 1 Proje","url":"https://tassamet47.github.io/hergun1proje/","logo":"https://tassamet47.github.io/hergun1proje/icon-512.png","sameAs":["https://www.instagram.com/1hergunproje"]}}</script>
 <!-- SEO:end -->
+<style>[data-il][hidden]{display:none!important}</style>
 </head>
 <body>
 <!-- açılış animasyonu -->
@@ -41,6 +42,7 @@
     <div class="namebar"><input id="sName" type="text" maxlength="22" aria-label="Slime'ının adı" spellcheck="false"><button class="g-btn sm" id="bDice" type="button" aria-label="Rastgele isim" title="Rastgele isim">🎲</button></div>
   </div>
   <div class="top-act">
+    <button class="g-btn" type="button" data-il aria-label="Görevler ve albüm"><svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 5.500 8 4s4 0 4 3zM12 7c3 0 5-1.500 4-3s-4 0-4 3z"/></svg></button>
     <button class="g-btn" id="bSound" type="button" aria-label="Sesi kapat" title="Ses">🔊</button>
     <a class="donate" href="https://www.shopier.com/TheGELISIM/54128400" target="_blank" rel="noopener">☕ <span>Destek ol</span></a>
   </div>
@@ -109,7 +111,8 @@
 <noscript><p class="nogl">Slime'ın canlanması için JavaScript gerekli.</p></noscript>
 <p class="nogl" id="nogl" hidden>Bu tarayıcı 3D çizimi desteklemiyor gibi görünüyor. Chrome, Safari ya da Firefox'un güncel sürümüyle tekrar dene.</p>
 
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="ek.js?v=10"></script>
+<script type="module" src="app.js?v=10"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script>/* Ziyaret sayacı: Her Gün 1 Proje ana sayfasındaki "En çok ziyaret edilenler" için. Cihaz başına günde 1 kez sayılır. */(function(){try{var k='slime-atolyesi',d=new Date().toISOString().slice(0,10),m='hg1v:'+k;if(localStorage.getItem(m)===d)return;localStorage.setItem(m,d);fetch('https://abacus.jasoncameron.dev/hit/hergun1proje/'+k,{keepalive:true}).catch(function(){})}catch(e){}})();</script>
 <!-- HAK:start (tools/seo.mjs üretir) -->
