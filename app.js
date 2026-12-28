@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three'; import { Gorsel } from './gorsel.js?v=1';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -144,6 +144,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 
 const scene = new THREE.Scene();
+const LIN = MOB ? {} : { LINEER: 1 };
+// ortak ışık hattı: ışıltı ve renk; telefonda doğrudan çizim
+const gor = new Gorsel(renderer, MOB ? 0 : 1); Object.assign(gor.a, { bloom: .7, esik: .95, poz: 1, doy: 1.06, kon: .08, kar: .12 }); const gorBoy = new THREE.Vector2(); gor.ms = 4;
+function cizim() { renderer.getDrawingBufferSize(gorBoy); const k = MOB ? 0 : 1; if (gorBoy.x !== gor.w || gorBoy.y !== gor.h || k !== gor.kal) { gor.kal = k; gor.boyut(gorBoy.x, gorBoy.y); } gor.ciz(scene, camera); }
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
 scene.environmentIntensity = .8;
@@ -182,7 +186,7 @@ float slNoise(vec3 v){
 /* --- holografik boşluk (arka plan küresi) --- */
 const bgU = { uT: { value: 0 } };
 const bg = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, uniforms: bgU,
+  side: THREE.BackSide, depthWrite: false, uniforms: bgU, defines: LIN,
   vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `uniform float uT;varying vec3 vD;${NOISE_GLSL}
   vec3 pal(float t){return .55+.45*cos(6.2831*(t+vec3(0.,.33,.67)));}
@@ -197,6 +201,10 @@ const bg = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.Shader
     vec3 g=floor(d*150.);float h=fract(sin(dot(g,vec3(12.9898,78.233,37.719)))*43758.5453);
     vec3 fp=fract(d*150.)-.5;col+=step(.9965,h)*smoothstep(.32,.05,length(fp))*(.45+.45*sin(uT*1.7+h*80.));
     gl_FragColor=vec4(col,1.);
+#ifdef LINEER
+gl_FragColor.rgb=pow(max(gl_FragColor.rgb,0.),vec3(2.2));
+#endif
+
   }`
 }));
 scene.add(bg);
@@ -204,7 +212,7 @@ scene.add(bg);
 /* --- altta dönen holo halka --- */
 const ringU = { uT: { value: 0 } };
 const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.6, 128, 1), new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: ringU,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: ringU, defines: LIN,
   vertexShader: 'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `uniform float uT;varying vec2 vP;
   vec3 pal(float t){return .55+.45*cos(6.2831*(t+vec3(0.,.33,.67)));}
@@ -213,7 +221,11 @@ const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.6, 128, 1), new THREE
     float glow=smoothstep(1.6,1.15,r)*.25;
     float dash=.6+.4*step(.5,fract(a*12./6.2831+uT*.1));
     vec3 c=mix(pal(a/6.2831+uT*.05),vec3(1.),.35);
-    gl_FragColor=vec4(c*(line*dash+glow*.4),1.);}`
+    gl_FragColor=vec4(c*(line*dash+glow*.4),1.);
+#ifdef LINEER
+gl_FragColor.rgb=pow(gl_FragColor.rgb,vec3(2.2));
+#endif
+}`
 }));
 ring.rotation.x = -Math.PI / 2; ring.position.y = -1.32; scene.add(ring);
 
@@ -976,7 +988,7 @@ function frame(now) {
   bgU.uT.value = ringU.uT.value = now / 1000;
   ring.rotation.z = now / 9000;
   for (const p of S.patches) if (p.spread < .85) { p.spread += dt * .02; syncPatches(); }
-  renderer.render(scene, camera);
+  cizim();
   if (dirty && (saveTimer += dt) > 1) { dirty = false; saveTimer = 0; saveCurrent(); }
 }
 
@@ -1004,7 +1016,7 @@ function applyRecipe(r, silent) {
 function saveCurrent() { try { localStorage.setItem('slime:cur2', JSON.stringify(recipe())); } catch (e) { } }
 function loadJar() { try { return JSON.parse(localStorage.getItem('slime:jar2') || '[]'); } catch (e) { return []; } }
 function slimeShot(size) {
-  aim.visible = false; renderer.render(scene, camera);
+  aim.visible = false; cizim();
   const src = renderer.domElement, v = V3().applyMatrix4(holder.matrixWorld).project(camera);
   const cx = (v.x + 1) / 2 * src.width, cy = (1 - v.y) / 2 * src.height, side = Math.min(src.width, src.height) * (camera.aspect < 1 ? .9 : .62);
   const c = document.createElement('canvas'); c.width = c.height = size;
