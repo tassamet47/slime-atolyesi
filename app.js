@@ -920,7 +920,8 @@ function deform(time) {
   posAttr.needsUpdate = true; geo.computeVertexNormals();
 }
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion(), tmpV = V3(), tmpN = V3(), tmpS = V3(), Yv = V3(0, 1, 0), Zv = V3(0, 0, 1);
-function placeItems(now) {
+let gozAn = 0; function placeItems(now) {
+  const gt = Math.min(3, gozAn ? (now - gozAn) / 16.667 : 1); gozAn = now; // göz sallanması ekran hızından bağımsız
   for (const k in groups) {
     const g = groups[k]; if (!g.list.length) continue; const off = g.def.off;
     for (let j = 0; j < g.list.length; j++) {
@@ -937,7 +938,7 @@ function placeItems(now) {
     if (!e.on) continue; const i3 = e.vi * 3;
     tmpN.set(N[i3], N[i3 + 1], N[i3 + 2]); tmpV.set(P[i3], P[i3 + 1], P[i3 + 2]);
     if (e.last) { e.vx -= (tmpV.x - e.last.x) * 30; e.vy -= (tmpV.y - e.last.y) * 30; e.last.copy(tmpV); } else e.last = tmpV.clone();
-    e.vx += (-60 * e.ox - 3 * e.vx) / 60; e.vy += (-60 * (e.oy + .15) - 3 * e.vy) / 60; e.ox += e.vx / 60; e.oy += e.vy / 60;
+    e.vx += (-60 * e.ox - 3 * e.vx) / 60 * gt; e.vy += (-60 * (e.oy + .15) - 3 * e.vy) / 60 * gt; e.ox += e.vx / 60 * gt; e.oy += e.vy / 60 * gt;
     const r = Math.hypot(e.ox, e.oy); if (r > .42) { e.ox *= .42 / r; e.oy *= .42 / r; }
     e.grp.position.copy(tmpV).addScaledVector(tmpN, .02); e.grp.quaternion.setFromUnitVectors(Zv, tmpN);
     const grow = clamp((now - e.born) / 260, 0, 1); e.grp.scale.setScalar(.15 * (grow < 1 ? easeK(grow) * 1.15 : 1));
@@ -966,11 +967,11 @@ function frame(now) {
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i], t = clamp((now - tw.t0) / tw.ms, 0, 1); tw.fn(t); if (t >= 1) { tweens.splice(i, 1); tw.res(); } }
   for (let i = 0; i < 3; i++) step(dt / 3);
   if (!drag && (Math.abs(velX) > .05 || Math.abs(velY) > .05)) { rotateBy(velX * dt * 60, velY * dt * 60); const dec = Math.pow(.04, dt); velX *= dec; velY *= dec; }
-  if (!drag && !busy && now - lastInput > 7000) yawT += dt * .15;
+  if (!drag && !busy && now - lastInput > 7000) yawT += dt * .05;
   const fol = 1 - Math.pow(.0005, dt); yaw += (yawT - yaw) * fol; pitch += (pitchT - pitch) * fol;
   holder.rotation.set(pitch, yaw, 0);
-  holder.position.y = Math.sin(now / 1000 * 1.1) * .06;
-  slime.scale.lerp(tmpS.setScalar(baseDef().vol), .1);
+  holder.position.y = Math.sin(now / 1000 * .8) * .025;
+  slime.scale.lerp(tmpS.setScalar(baseDef().vol), 1 - Math.exp(-dt * 6));
   deform(now / 1000); placeItems(now); updateFallers(now);
   bgU.uT.value = ringU.uT.value = now / 1000;
   ring.rotation.z = now / 9000;
