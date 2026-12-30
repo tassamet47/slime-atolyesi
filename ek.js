@@ -1,5 +1,5 @@
 // Slime Atölyesi: günlük görevler, başarımlar, bilgi kartı albümü, istatistik, kayıt taşıma, erişilebilirlik. Site 'il' olayı gönderir, burası sayar.
-import * as I from './ilerleme.js?v=10';
+import * as I from './ilerleme.js?v=11';
 let birik = 0;
 addEventListener('il', e => { const d = e.detail; for (const k in d) if (k === '_bit') { birik += d[k]; if (birik >= .99) { birik = 0; var bit = 1; } } else k[0] === '_' ? I.enc(k.slice(1), d[k]) : I.say(k, d[k]); if (bit) I.oyna(0); });
 I.kur({ ad: 'slime-atolyesi', sade: 1, kayit: ["slime:cur2", "slime:jar2"], font: "'Manrope',system-ui,sans-serif", renk: {"z": "#1a1440", "k": "#271f58", "dk": "#3b317b", "y": "#ffffff", "s": "#c3bce6", "v": "#FF9EDB", "vy": "#241242", "yr": "#FFE28A"}, para: { ad: '', ver() { } }, adi: { gorev: 'Görevler', hediye: 'Günün kartı' },
