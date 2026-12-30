@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { Gorsel } from './gorsel.js?v=2';
+import * as THREE from 'three'; import { Gorsel } from './gorsel.js?v=3';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -135,8 +135,8 @@ let tool = { kind: 'act', id: 'poke' };
    ========================================================= */
 const canvas = $('stage');
 let renderer;
-const MOB = matchMedia('(pointer: coarse)').matches || innerWidth < 700, QS = [0.85, 1, 1.4, 2];   // telefonda çözünürlük kademeleri
-let ql = MOB ? 2 : 3;
+const MOB = matchMedia('(pointer: coarse)').matches || innerWidth < 700, QS = matchMedia('(pointer: coarse)').matches || innerWidth < 700 ? [1.5, 1.6, 1.8, 2] : [0.85, 1, 1.4, 2];   // telefonda çözünürlük kademeleri
+let ql = 3;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !MOB }); }
 catch (e) { $('nogl').hidden = false; throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, QS[ql]));
